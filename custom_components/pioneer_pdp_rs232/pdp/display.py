@@ -290,6 +290,15 @@ class PioneerDisplay:
                     self.state.power = True
                     self._notify(self.state)
                     self.request_refresh()
+                elif (
+                    self.state.av_selection is None
+                    or self.state.screen_size is None
+                    or self.state.volume_raw is None
+                    or self.state.mute is None
+                ):
+                    # Awake but the state was never filled in (e.g. right after
+                    # a restart with the panel already on): read it once.
+                    self.request_refresh()
             else:
                 misses += 1
                 if self.state.power is True and misses >= 2:
