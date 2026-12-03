@@ -37,6 +37,13 @@ _COMMAND_GAP = 0.08
 # Flush a partially buffered frame after this long without new bytes.
 _PARTIAL_FRAME_TIMEOUT = 0.4
 
+# Liveness polling. The panel answers status frames only while it is awake, so
+# a reply proves it is on and silence proves standby. Poll faster while on so a
+# remote-side power-off is noticed quickly, slower while off.
+_POLL_INTERVAL_ON = 15
+_POLL_INTERVAL_OFF = 120
+_POLL_TIMEOUT = 1.2
+
 StateCallback = Callable[["DisplayState | None"], None]
 
 
@@ -86,6 +93,7 @@ class PioneerDisplay:
         self._writer: asyncio.StreamWriter | None = None
         self._read_task: asyncio.Task[None] | None = None
         self._refresh_task: asyncio.Task[None] | None = None
+        self._poll_task: asyncio.Task[None] | None = None
         self._write_lock = asyncio.Lock()
         self._subscribers: list[StateCallback] = []
         self._raw_listeners: list[Callable[[str], None]] = []
@@ -111,6 +119,7 @@ class PioneerDisplay:
         self._connected = True
         # Send nothing on connect: any frame can wake the panel from standby.
         self._read_task = asyncio.create_task(self._read_loop())
+        self._poll_task = asyncio.create_task(self._poll_loop())
 
     async def disconnect(self) -> None:
         """Stop reading and close the serial port."""
@@ -118,6 +127,13 @@ class PioneerDisplay:
         if self._refresh_task is not None:
             self._refresh_task.cancel()
             self._refresh_task = None
+        if self._poll_task is not None:
+            self._poll_task.cancel()
+            try:
+                await self._poll_task
+            except asyncio.CancelledError:
+                pass
+            self._poll_task = None
         if self._read_task is not None:
             self._read_task.cancel()
             try:
@@ -241,6 +257,45 @@ class PioneerDisplay:
                 self.request_refresh()
             setattr(self.state, field_name, value)
         self._notify(self.state)
+
+    # --- Liveness polling ---------------------------------------------------
+
+    async def _poll_loop(self) -> None:
+        """Poll for liveness so remote-side power changes are noticed.
+
+        The protocol has no power-status query, but the panel only answers
+        status frames while it is awake. A reply therefore means ON, and two
+        silent polls in a row mean the panel went to standby.
+        """
+        misses = 0
+        while True:
+            interval = (
+                _POLL_INTERVAL_ON if self.state.power is True else _POLL_INTERVAL_OFF
+            )
+            await asyncio.sleep(interval)
+            if not self._connected:
+                return
+            try:
+                replies = await self.send_and_collect("INP", _POLL_TIMEOUT)
+            except (ConnectionError, OSError):
+                return
+            except Exception:  # noqa: BLE001 - a failed poll must not kill the loop
+                _LOGGER.exception("Liveness poll failed")
+                continue
+
+            if replies:
+                misses = 0
+                if self.state.power is not True:
+                    _LOGGER.debug("Display answered, marking it on")
+                    self.state.power = True
+                    self._notify(self.state)
+                    self.request_refresh()
+            else:
+                misses += 1
+                if self.state.power is True and misses >= 2:
+                    _LOGGER.debug("Display silent, marking it off")
+                    self.state.power = False
+                    self._notify(self.state)
 
     # --- State refresh ------------------------------------------------------
 

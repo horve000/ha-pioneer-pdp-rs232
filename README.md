@@ -71,17 +71,21 @@ commando's te testen die de integratie niet aanbiedt.
 
 ## Nog te verifiëren op het toestel
 
-1. **Ingangsmapping.** De protocoltabel nummert `S01`-`S07` plus `S08` = PC; welke
-   `INPS0x` bij welke fysieke ingang van de 4280XD hoort, blijkt pas uit de
-   praktijk. De integratie toont daarom neutraal `INPUT 1` … `INPUT 7` en `PC`.
-   Na testen zijn de labels in `strings.json` / `translations/en.json` aan te
-   passen.
-2. **Aan/uit-status.** Het protocol heeft geen power-statusvraag. De integratie
-   houdt de stand daarom optimistisch bij (en herstelt die na een herstart).
-   Zet de tv aan met de AB, dan ziet HA dat pas na een handeling vanuit HA.
-3. **Standby-gedrag.** Als blijkt dat de tv in standby wél op statusvragen
-   antwoordt, kan een poll worden toegevoegd; nu wordt er bewust niets gestuurd
-   bij het opstarten, omdat elk frame de tv kan wekken.
+**Ingangsmapping.** De protocoltabel nummert `S01`-`S07` plus `S08` = PC; welke
+`INPS0x` bij welke fysieke ingang van de 4280XD hoort, blijkt uit de praktijk
+(werkt op dit toestel). De integratie toont `INPUT 1` … `INPUT 7` en `PC`.
+
+## Aan/uit-sync
+
+Het protocol heeft geen power-statusvraag. Wel geldt: de tv antwoordt alleen op
+statusframes zolang hij wakker is — in standby komt er niets terug. Daarop pollt
+de integratie `INP`:
+
+- elke **15 s** zolang hij aan staat → afzetten met de AB is binnen ~30 s zichtbaar;
+- elke **120 s** zolang hij uit staat → aanzetten met de AB wordt ook opgemerkt.
+
+Bij het opstarten wordt bewust niets gestuurd; de laatste stand komt uit HA's
+opgeslagen state.
 
 ## Bronnen
 
