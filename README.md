@@ -33,8 +33,6 @@ the current state, and `ERR` for an unknown command.
 | Picture mode (AV selection) | `AVSS01` … `AVSS10`, status: `AVS` |
 | Screen size | `SZMS01` … `SZMS05`, status: `SZM` |
 | Multi-window (PiP) | `MSTS00` … `MSTS05`, `MSTS08` (swap), status: `MST` |
-| OSD | `OSDS00` / `OSDS01` |
-| Remote-control key | `RMCSxx` |
 
 Serial: **9600 8N1**, no handshake, straight (pass-through) cable.
 

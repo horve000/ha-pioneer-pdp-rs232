@@ -31,8 +31,6 @@ toestand niet kan, en `ERR` bij een onbekend commando.
 | Beeldmodus (AV selection) | `AVSS01` … `AVSS10`, status: `AVS` |
 | Beeldformaat | `SZMS01` … `SZMS05`, status: `SZM` |
 | Multi-window (PiP) | `MSTS00` … `MSTS05`, `MSTS08` (wisselen), status: `MST` |
-| OSD | `OSDS00` / `OSDS01` |
-| Afstandsbediening-toets | `RMCSxx` |
 
 Serieel: **9600 8N1**, geen handshake, rechte (straight) kabel.
 
