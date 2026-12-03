@@ -21,9 +21,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import DOMAIN, PioneerConfigEntry
 from .pdp import (
-    AV_SLUGS,
     INPUT_SOURCE_SLUGS,
-    SLUG_TO_AV,
     SLUG_TO_INPUT,
     VOLUME_RAW_MAX,
     DisplayState,
@@ -83,7 +81,6 @@ class PioneerPdpMediaPlayer(MediaPlayerEntity, RestoreEntity):
         self._attr_unique_id = f"{config_entry.entry_id}_tv"
 
         self._attr_source_list = sorted(INPUT_SOURCE_SLUGS.values())
-        self._attr_sound_mode_list = list(AV_SLUGS.values())
         self._attr_supported_features = (
             MediaPlayerEntityFeature.TURN_ON
             | MediaPlayerEntityFeature.TURN_OFF
@@ -91,7 +88,6 @@ class PioneerPdpMediaPlayer(MediaPlayerEntity, RestoreEntity):
             | MediaPlayerEntityFeature.VOLUME_STEP
             | MediaPlayerEntityFeature.VOLUME_MUTE
             | MediaPlayerEntityFeature.SELECT_SOURCE
-            | MediaPlayerEntityFeature.SELECT_SOUND_MODE
         )
 
         self._async_update_from_state()
@@ -147,9 +143,6 @@ class PioneerPdpMediaPlayer(MediaPlayerEntity, RestoreEntity):
             self._attr_volume_level = None
 
         self._attr_is_volume_muted = state.mute
-        self._attr_sound_mode = (
-            AV_SLUGS.get(state.av_selection) if state.av_selection else None
-        )
 
     async def async_turn_on(self) -> None:
         """Turn the display on."""
@@ -181,13 +174,6 @@ class PioneerPdpMediaPlayer(MediaPlayerEntity, RestoreEntity):
         if input_source is None:
             raise HomeAssistantError(f"Invalid source: {source}")
         await self._display.select_input(input_source)
-
-    async def async_select_sound_mode(self, sound_mode: str) -> None:
-        """Select an AV selection (picture preset)."""
-        value = SLUG_TO_AV.get(sound_mode)
-        if value is None:
-            raise HomeAssistantError(f"Invalid sound mode: {sound_mode}")
-        await self._display.select_av_selection(value)
 
     async def async_send_command(
         self, command: str, timeout: float = 1.0

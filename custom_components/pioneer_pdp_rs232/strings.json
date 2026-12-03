@@ -49,24 +49,25 @@
               "input_7": "INPUT 7",
               "pc": "PC"
             }
-          },
-          "sound_mode": {
-            "state": {
-              "standard": "Standard",
-              "dynamic": "Dynamic",
-              "movie": "Movie",
-              "game": "Game",
-              "pure": "Pure",
-              "user": "User",
-              "isf_day": "ISF Day",
-              "isf_night": "ISF Night",
-              "optimum": "Optimum"
-            }
           }
         }
       }
     },
     "select": {
+      "picture_mode": {
+        "name": "Picture mode",
+        "state": {
+          "standard": "Standard",
+          "dynamic": "Dynamic",
+          "movie": "Movie",
+          "game": "Game",
+          "pure": "Pure",
+          "user": "User",
+          "isf_day": "ISF Day",
+          "isf_night": "ISF Night",
+          "optimum": "Optimum"
+        }
+      },
       "screen_size": {
         "name": "Screen size",
         "state": {

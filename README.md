@@ -50,7 +50,8 @@ AUX-2).
 
 | Entity | Type | Wat |
 | --- | --- | --- |
-| `media_player.pdp_4280xd` | media_player (tv) | aan/uit, volume, mute, bron, beeldmodus |
+| `media_player.pdp_4280xd` | media_player (tv) | aan/uit, volume, mute, bron |
+| `select.pdp_4280xd_picture_mode` | select | beeldmodus (Pioneer AV selection) |
 | `select.pdp_4280xd_screen_size` | select | beeldformaat (4:3 / Full / Zoom / Cinema / Wide) |
 | `sensor.pdp_4280xd_last_response` | sensor (diagnose) | laatste ontvangen frame |
 
