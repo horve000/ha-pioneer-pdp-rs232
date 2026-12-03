@@ -1,0 +1,22 @@
+{
+  "domain": "pioneer_pdp_rs232",
+  "name": "Pioneer PDP RS-232",
+  "codeowners": [
+    "@Patrick"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "usb"
+  ],
+  "documentation": "http://10.0.10.239:3000/Patrick/ha-pioneer-pdp-rs232",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "http://10.0.10.239:3000/Patrick/ha-pioneer-pdp-rs232/issues",
+  "loggers": [
+    "custom_components.pioneer_pdp_rs232.pdp"
+  ],
+  "requirements": [
+    "serialx>=1.8.0"
+  ],
+  "version": "0.1.0"
+}
