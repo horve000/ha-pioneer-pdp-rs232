@@ -92,3 +92,16 @@ opgeslagen state.
 
 - Pioneer RS-232C commandolijst 2007 plasma's (o.a. PRO-1150HD, juni 2007)
 - Service manual PDP-4280XA/4280XD/428XD (alleen service/factory-commando's)
+
+## Credits
+
+De opzet van deze integratie is afgeleid van
+[`cods4/ha-pioneer-rs232`](https://github.com/cods4/ha-pioneer-rs232)
+(MIT, Copyright (c) 2026 cods4): de config flow, de service-registratie en de
+structuur van de seriële driver volgen dat project. Het protocol zelf is
+Pioneer's RS-232C-commandoset voor de plasma's uit 2007 en is daar niet uit
+overgenomen.
+
+Zie [LICENSE](LICENSE); die bevat zowel de originele MIT-notitie als die van
+deze fork.
+
