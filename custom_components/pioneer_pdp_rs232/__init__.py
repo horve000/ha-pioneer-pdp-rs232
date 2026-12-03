@@ -11,6 +11,7 @@ from .const import LOGGER, PioneerConfigEntry
 from .pdp import DisplayState, PioneerDisplay
 
 PLATFORMS = [
+    Platform.BUTTON,
     Platform.MEDIA_PLAYER,
     Platform.SELECT,
     Platform.SENSOR,

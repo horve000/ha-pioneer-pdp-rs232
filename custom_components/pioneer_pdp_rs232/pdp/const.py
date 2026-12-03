@@ -99,3 +99,36 @@ SCREEN_SIZE_SLUGS: dict[ScreenSize, str] = {
 SLUG_TO_SCREEN_SIZE: dict[str, ScreenSize] = {
     slug: src for src, slug in SCREEN_SIZE_SLUGS.items()
 }
+
+
+class MultiWindow(Enum):
+    """Multi-window / picture-in-picture mode (``MST Sxx``).
+
+    ``MST S08`` swaps the main and sub picture and is an action rather than a
+    state, so it is not part of this enum.
+    """
+
+    SINGLE = 0
+    SPLIT = 1
+    PIP_BOTTOM_RIGHT = 2
+    PIP_TOP_RIGHT = 3
+    PIP_TOP_LEFT = 4
+    PIP_BOTTOM_LEFT = 5
+
+
+MULTI_WINDOW_BY_CODE: dict[int, MultiWindow] = {m.value: m for m in MultiWindow}
+
+MULTI_WINDOW_SLUGS: dict[MultiWindow, str] = {
+    MultiWindow.SINGLE: "single",
+    MultiWindow.SPLIT: "split",
+    MultiWindow.PIP_BOTTOM_RIGHT: "pip_bottom_right",
+    MultiWindow.PIP_TOP_RIGHT: "pip_top_right",
+    MultiWindow.PIP_TOP_LEFT: "pip_top_left",
+    MultiWindow.PIP_BOTTOM_LEFT: "pip_bottom_left",
+}
+SLUG_TO_MULTI_WINDOW: dict[str, MultiWindow] = {
+    slug: src for src, slug in MULTI_WINDOW_SLUGS.items()
+}
+
+# ``MST S08`` swaps the main and sub picture (action, not a state).
+MULTI_WINDOW_SWAP = 8

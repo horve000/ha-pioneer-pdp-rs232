@@ -30,7 +30,7 @@ toestand niet kan, en `ERR` bij een onbekend commando.
 | Ingang | `INPS01` … `INPS08`, status: `INP` |
 | Beeldmodus (AV selection) | `AVSS01` … `AVSS10`, status: `AVS` |
 | Beeldformaat | `SZMS01` … `SZMS05`, status: `SZM` |
-| Multi-window | `MSTS00` … `MSTS08` |
+| Multi-window (PiP) | `MSTS00` … `MSTS05`, `MSTS08` (wisselen), status: `MST` |
 | OSD | `OSDS00` / `OSDS01` |
 | Afstandsbediening-toets | `RMCSxx` |
 
@@ -54,7 +54,9 @@ AUX-2).
 | --- | --- | --- |
 | `media_player.pdp_4280xd` | media_player (tv) | aan/uit, volume, mute, bron |
 | `select.pdp_4280xd_picture_mode` | select | beeldmodus (Pioneer AV selection) |
+| `select.pdp_4280xd_pip` | select | PiP / multi-window (uit, split-screen, PiP in een hoek) |
 | `select.pdp_4280xd_screen_size` | select | beeldformaat (4:3 / Full / Zoom / Cinema / Wide) |
+| `button.pdp_4280xd_pip_swap` | button | hoofd- en subbeeld wisselen |
 | `sensor.pdp_4280xd_last_response` | sensor (diagnose) | laatste ontvangen frame |
 
 ## Service

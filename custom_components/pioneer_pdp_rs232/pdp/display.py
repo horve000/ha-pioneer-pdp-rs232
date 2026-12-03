@@ -24,6 +24,7 @@ from .const import (
     VOLUME_RAW_MIN,
     AvSelection,
     InputSource,
+    MultiWindow,
     ScreenSize,
 )
 
@@ -57,6 +58,7 @@ class DisplayState:
     source: InputSource | None = None
     av_selection: AvSelection | None = None
     screen_size: ScreenSize | None = None
+    multi_window: MultiWindow | None = None
     last_command: str | None = None
     last_response: str | None = None
     last_error: str | None = None
@@ -299,6 +301,10 @@ class PioneerDisplay:
                     # Awake but the state was never filled in (e.g. right after
                     # a restart with the panel already on): read it once.
                     self.request_refresh()
+                else:
+                    # Keep the PiP state honest: it can be changed from the
+                    # remote, and an input change cancels it on the panel.
+                    await self.send_and_collect("MST", 0.8)
             else:
                 misses += 1
                 if self.state.power is True and misses >= 2:
@@ -387,6 +393,14 @@ class PioneerDisplay:
     async def select_screen_size(self, value: ScreenSize) -> None:
         """Select a screen size (aspect)."""
         await self.send(protocol.screen_size(value))
+
+    async def select_multi_window(self, value: MultiWindow) -> None:
+        """Select a PiP / multi-window mode."""
+        await self.send(protocol.multi_window(value))
+
+    async def swap_multi_window(self) -> None:
+        """Swap the main and sub picture."""
+        await self.send(protocol.multi_window_swap())
 
     async def set_osd(self, on: bool) -> None:
         """Turn the on-screen display on or off."""

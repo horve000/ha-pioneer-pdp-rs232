@@ -68,6 +68,17 @@
           "optimum": "Optimum"
         }
       },
+      "pip": {
+        "name": "PiP",
+        "state": {
+          "single": "Off (single screen)",
+          "split": "Split screen",
+          "pip_bottom_right": "PiP bottom right",
+          "pip_top_right": "PiP top right",
+          "pip_top_left": "PiP top left",
+          "pip_bottom_left": "PiP bottom left"
+        }
+      },
       "screen_size": {
         "name": "Screen size",
         "state": {
@@ -77,6 +88,11 @@
           "cinema": "Cinema",
           "wide": "Wide"
         }
+      }
+    },
+    "button": {
+      "pip_swap": {
+        "name": "PiP swap"
       }
     },
     "sensor": {

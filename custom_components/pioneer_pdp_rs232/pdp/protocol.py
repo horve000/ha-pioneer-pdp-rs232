@@ -13,9 +13,12 @@ from typing import Any
 from .const import (
     AV_BY_CODE,
     INPUT_BY_CODE,
+    MULTI_WINDOW_BY_CODE,
+    MULTI_WINDOW_SWAP,
     SCREEN_SIZE_BY_CODE,
     AvSelection,
     InputSource,
+    MultiWindow,
     ScreenSize,
 )
 
@@ -76,6 +79,16 @@ def osd(on: bool) -> str:
     return "OSDS01" if on else "OSDS00"
 
 
+def multi_window(value: MultiWindow) -> str:
+    """Build a PiP / multi-window mode command."""
+    return f"MSTS{value.value:02d}"
+
+
+def multi_window_swap() -> str:
+    """Build the PiP command that swaps the main and sub picture."""
+    return f"MSTS{MULTI_WINDOW_SWAP:02d}"
+
+
 def remote_key(code: int) -> str:
     """Build a remote-control key command (``RMC Sxx``)."""
     return f"RMCS{code:02d}"
@@ -89,6 +102,7 @@ QUERIES: dict[str, str] = {
     "source": "INP",
     "av_selection": "AVS",
     "screen_size": "SZM",
+    "multi_window": "MST",
 }
 
 
@@ -148,5 +162,10 @@ def _parse_token(token: str) -> tuple[str, Any] | None:
 
     if token.startswith("SZMS") and token[4:].isdigit():
         return ("screen_size", SCREEN_SIZE_BY_CODE.get(int(token[4:])))
+
+    if token.startswith("MSTS") and token[4:].isdigit():
+        mode = MULTI_WINDOW_BY_CODE.get(int(token[4:]))
+        # S08 is the swap action and carries no state.
+        return ("multi_window", mode) if mode is not None else None
 
     return None

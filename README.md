@@ -32,7 +32,7 @@ the current state, and `ERR` for an unknown command.
 | Input | `INPS01` … `INPS08`, status: `INP` |
 | Picture mode (AV selection) | `AVSS01` … `AVSS10`, status: `AVS` |
 | Screen size | `SZMS01` … `SZMS05`, status: `SZM` |
-| Multi-window | `MSTS00` … `MSTS08` |
+| Multi-window (PiP) | `MSTS00` … `MSTS05`, `MSTS08` (swap), status: `MST` |
 | OSD | `OSDS00` / `OSDS01` |
 | Remote-control key | `RMCSxx` |
 
@@ -55,7 +55,9 @@ RS-232** and pick the serial port (for example `RS-232 Port 2` of the AUX-2).
 | --- | --- | --- |
 | `media_player.pdp_4280xd` | media_player (tv) | power, volume, mute, source |
 | `select.pdp_4280xd_picture_mode` | select | picture mode (Pioneer AV selection) |
+| `select.pdp_4280xd_pip` | select | PiP / multi-window (off, split screen, PiP in a corner) |
 | `select.pdp_4280xd_screen_size` | select | screen size (4:3 / Full / Zoom / Cinema / Wide) |
+| `button.pdp_4280xd_pip_swap` | button | swap the PiP main and sub picture |
 | `sensor.pdp_4280xd_last_response` | sensor (diagnostic) | last received frame |
 
 ## Action
