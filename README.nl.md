@@ -92,6 +92,24 @@ de integratie `INP`:
 Bij het opstarten wordt bewust niets gestuurd; de laatste stand komt uit HA's
 opgeslagen state.
 
+## PiP (multi-window)
+
+`select.pdp_4280xd_pip` kiest de stand (`MSTS00`–`MSTS05`: één scherm,
+split-screen of PiP in een van de vier hoeken) en
+`button.pdp_4280xd_pip_swap` wisselt hoofd- en subbeeld (`MSTS08`).
+
+Beperkingen zoals gemeten op een PDP-4280XD:
+
+- **De sub-bron is niet via RS-232 te kiezen.** Pioneer's industriële
+  sub-input-commando `SSIS01`–`SSIS07` wordt met `ERR` beantwoord, en de
+  consumenten-commando lijst uit 2007 kent helemaal geen sub-ingang. Kies de
+  sub-bron één keer op de tv zelf (SUB INPUT-toets of het multi-screen-menu);
+  de tv onthoudt die keuze.
+- `MST` (de statusvraag) wordt met `XXX` beantwoord, dus de select kent de stand
+  alleen uit de echo van een commando dat Home Assistant zelf stuurde. Een
+  wijziging via de AB, of PiP dat vervalt door een ingangskeuze, wordt niet
+  opgehaald.
+
 ## Bronnen
 
 - Pioneer RS-232C commandolijst 2007 plasma's (o.a. PRO-1150HD, juni 2007)

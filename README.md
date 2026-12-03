@@ -93,6 +93,23 @@ polls `INP` on that basis:
 Nothing is sent on startup; the last known state is restored from Home
 Assistant's saved state.
 
+## PiP (multi-window)
+
+`select.pdp_4280xd_pip` picks the mode (`MSTS00`–`MSTS05`, i.e. single screen,
+split screen or PiP in one of the four corners) and
+`button.pdp_4280xd_pip_swap` swaps the main and sub picture (`MSTS08`).
+
+Limitations measured on a PDP-4280XD:
+
+- **The sub-picture source cannot be set over RS-232.** Pioneer's industrial
+  sub-input command `SSIS01`–`SSIS07` is answered with `ERR`, and the 2007
+  consumer command list has no sub-input command at all. Choose the sub source
+  once on the TV itself (SUB INPUT key or the multi-screen menu); the TV
+  remembers it.
+- `MST` (the status query) is answered with `XXX`, so the select only knows the
+  mode from the echo of a command sent from Home Assistant. A change made with
+  the remote, or PiP being cancelled by an input change, is not picked up.
+
 ## Sources
 
 - Pioneer RS-232C command list for the 2007 plasma range (e.g. PRO-1150HD, June 2007)
