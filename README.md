@@ -1,107 +1,108 @@
 # Pioneer PDP RS-232 (Home Assistant)
 
-Custom integration om een Pioneer plasma-tv uit de 2007-serie (PDP-4280XD /
-PDP-428XD) via de RS-232C-poort te besturen. Gebouwd naar het voorbeeld van
-[`cods4/ha-pioneer-rs232`](https://github.com/cods4/ha-pioneer-rs232) en gebruikt
-dezelfde async seriële laag (`serialx`), zodat zowel een lokale seriële poort als
-een ESPHome serial proxy werkt — bijvoorbeeld **RS-232 Port 2** van een
+Custom integration to control a Pioneer plasma TV from the 2007 range
+(PDP-4280XD / PDP-428XD) over its RS-232C port. Modelled on
+[`cods4/ha-pioneer-rs232`](https://github.com/cods4/ha-pioneer-rs232) and built
+on the same async serial layer (`serialx`), so a local serial port and an
+ESPHome serial proxy both work — for example **RS-232 Port 2** on a
 Home Assistant Connect AUX-2.
+
+[<img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.">](https://my.home-assistant.io/redirect/hacs_repository/?owner=horve000&repository=ha-pioneer-pdp-rs232&category=integration)
+
+_Dutch documentation: [README.nl.md](README.nl.md)_
 
 ## Protocol
 
-Pioneer's plasma's uit deze generatie spreken een eigen frame:
+Pioneer plasmas of this generation use their own frame:
 
 ```
-STX (0x02) + "**" + commando (3) [+ parameter (3)] + ETX (0x03)
+STX (0x02) + "**" + command (3) [+ parameter (3)] + ETX (0x03)
 ```
 
-`**` is de ID voor consumentenmodellen. De tv antwoordt met een gelijk geframede
-echo of statuswaarde (bijv. `INPS01`), met `XXX` als het commando in de huidige
-toestand niet kan, en `ERR` bij een onbekend commando.
+`**` is the consumer-model ID. The TV answers with a similarly framed echo or
+status value (for example `INPS01`), `XXX` when the command cannot be handled in
+the current state, and `ERR` for an unknown command.
 
-| Functie | Commando |
+| Function | Command |
 | --- | --- |
-| Aan / standby | `PON` / `POF` |
-| Volume status / absoluut | `VOL` / `VOLxxx` (000-060) |
-| Volume stap | `VOLUPx` / `VOLDWx`, `VOLUP0`/`VOLDW0` (=10), `VOLUPF`/`VOLDWF` (max/min) |
-| Audio mute | `AMTS01` (aan) / `AMTS00` (uit), status: `AMT` |
-| Ingang | `INPS01` … `INPS08`, status: `INP` |
-| Beeldmodus (AV selection) | `AVSS01` … `AVSS10`, status: `AVS` |
-| Beeldformaat | `SZMS01` … `SZMS05`, status: `SZM` |
+| Power on / standby | `PON` / `POF` |
+| Volume status / absolute | `VOL` / `VOLxxx` (000-060) |
+| Volume step | `VOLUPx` / `VOLDWx`, `VOLUP0`/`VOLDW0` (=10), `VOLUPF`/`VOLDWF` (max/min) |
+| Audio mute | `AMTS01` (on) / `AMTS00` (off), status: `AMT` |
+| Input | `INPS01` … `INPS08`, status: `INP` |
+| Picture mode (AV selection) | `AVSS01` … `AVSS10`, status: `AVS` |
+| Screen size | `SZMS01` … `SZMS05`, status: `SZM` |
 | Multi-window | `MSTS00` … `MSTS08` |
 | OSD | `OSDS00` / `OSDS01` |
-| Afstandsbediening-toets | `RMCSxx` |
+| Remote-control key | `RMCSxx` |
 
-Serieel: **9600 8N1**, geen handshake, rechte (straight) kabel.
+Serial: **9600 8N1**, no handshake, straight (pass-through) cable.
 
-## Installatie
+## Installation
 
-Via HACS als custom repository (categorie *Integration*), of handmatig:
-kopieer `custom_components/pioneer_pdp_rs232/` naar `config/custom_components/`.
+Through HACS as a custom repository (category *Integration*), or manually: copy
+`custom_components/pioneer_pdp_rs232/` into `config/custom_components/`.
 
-Daarna is een **volledige herstart van Home Assistant** nodig; integration-code
-kent geen reload.
+A **full Home Assistant restart** is required afterwards; integration code has no
+reload.
 
-Ga naar **Instellingen → Apparaten & diensten → Integratie toevoegen →
-Pioneer PDP RS-232** en kies de seriële poort (bijv. `RS-232 Port 2` van de
-AUX-2).
+Then go to **Settings → Devices & services → Add integration → Pioneer PDP
+RS-232** and pick the serial port (for example `RS-232 Port 2` of the AUX-2).
 
 ## Entities
 
-| Entity | Type | Wat |
+| Entity | Type | Description |
 | --- | --- | --- |
-| `media_player.pdp_4280xd` | media_player (tv) | aan/uit, volume, mute, bron |
-| `select.pdp_4280xd_picture_mode` | select | beeldmodus (Pioneer AV selection) |
-| `select.pdp_4280xd_screen_size` | select | beeldformaat (4:3 / Full / Zoom / Cinema / Wide) |
-| `sensor.pdp_4280xd_last_response` | sensor (diagnose) | laatste ontvangen frame |
+| `media_player.pdp_4280xd` | media_player (tv) | power, volume, mute, source |
+| `select.pdp_4280xd_picture_mode` | select | picture mode (Pioneer AV selection) |
+| `select.pdp_4280xd_screen_size` | select | screen size (4:3 / Full / Zoom / Cinema / Wide) |
+| `sensor.pdp_4280xd_last_response` | sensor (diagnostic) | last received frame |
 
-## Service
+## Action
 
 ```yaml
 action: pioneer_pdp_rs232.send_command
 target:
   entity_id: media_player.pdp_4280xd
 data:
-  command: "VOL"      # zonder framing
+  command: "VOL"      # without framing
   timeout: 1.0
 response_variable: result
 ```
 
-`result` is bijvoorbeeld `{"command": "VOL", "replies": ["VOL030"]}`. Handig om
-commando's te testen die de integratie niet aanbiedt.
+`result` looks like `{"command": "VOL", "replies": ["VOL030"]}`. Useful for
+testing commands the integration does not expose.
 
-## Nog te verifiëren op het toestel
+## Input mapping
 
-**Ingangsmapping.** De protocoltabel nummert `S01`-`S07` plus `S08` = PC; welke
-`INPS0x` bij welke fysieke ingang van de 4280XD hoort, blijkt uit de praktijk
-(werkt op dit toestel). De integratie toont `INPUT 1` … `INPUT 7` en `PC`.
+The protocol numbers inputs `S01`-`S07` plus `S08` = PC. Which `INPS0x` belongs
+to which physical input on the 4280XD follows from the device itself (verified on
+this model); the integration exposes them as `INPUT 1` … `INPUT 7` and `PC`.
 
-## Aan/uit-sync
+## Power sync
 
-Het protocol heeft geen power-statusvraag. Wel geldt: de tv antwoordt alleen op
-statusframes zolang hij wakker is — in standby komt er niets terug. Daarop pollt
-de integratie `INP`:
+The protocol has no power-status query. What it does have: the TV only answers
+status frames while it is awake — in standby nothing comes back. The integration
+polls `INP` on that basis:
 
-- elke **15 s** zolang hij aan staat → afzetten met de AB is binnen ~30 s zichtbaar;
-- elke **120 s** zolang hij uit staat → aanzetten met de AB wordt ook opgemerkt.
+- every **15 s** while on → turning it off with the remote shows up within ~30 s;
+- every **120 s** while off → turning it on with the remote is noticed as well.
 
-Bij het opstarten wordt bewust niets gestuurd; de laatste stand komt uit HA's
-opgeslagen state.
+Nothing is sent on startup; the last known state is restored from Home
+Assistant's saved state.
 
-## Bronnen
+## Sources
 
-- Pioneer RS-232C commandolijst 2007 plasma's (o.a. PRO-1150HD, juni 2007)
-- Service manual PDP-4280XA/4280XD/428XD (alleen service/factory-commando's)
+- Pioneer RS-232C command list for the 2007 plasma range (e.g. PRO-1150HD, June 2007)
+- PDP-4280XA/4280XD/428XD service manual (service/factory commands only)
 
 ## Credits
 
-De opzet van deze integratie is afgeleid van
+The structure of this integration is derived from
 [`cods4/ha-pioneer-rs232`](https://github.com/cods4/ha-pioneer-rs232)
-(MIT, Copyright (c) 2026 cods4): de config flow, de service-registratie en de
-structuur van de seriële driver volgen dat project. Het protocol zelf is
-Pioneer's RS-232C-commandoset voor de plasma's uit 2007 en is daar niet uit
-overgenomen.
+(MIT, Copyright (c) 2026 cods4): the config flow, the service registration and
+the layout of the serial driver follow that project. The protocol itself is
+Pioneer's RS-232C command set for the 2007 plasmas and was not taken from there.
 
-Zie [LICENSE](LICENSE); die bevat zowel de originele MIT-notitie als die van
-deze fork.
-
+See [LICENSE](LICENSE), which carries both the original MIT notice and the one
+for this fork.
