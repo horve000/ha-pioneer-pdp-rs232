@@ -20,10 +20,6 @@ jobs:
         uses: hacs/action@main
         with:
           category: integration
-          # The integration ships its own brand assets under
-          # custom_components/pioneer_pdp_rs232/brand/, so the check against
-          # home-assistant/brands is not applicable.
-          ignore: brands
 
   hassfest:
     name: Hassfest
