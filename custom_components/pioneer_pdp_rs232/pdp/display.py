@@ -278,7 +278,10 @@ class PioneerDisplay:
             if not self._connected:
                 return
             try:
-                replies = await self.send_and_collect("INP", _POLL_TIMEOUT)
+                # ``MST`` draws no on-screen display, unlike ``INP`` (which
+                # flashes the input banner on every poll). This panel answers it
+                # with ``XXX``, which still proves it is awake.
+                replies = await self.send_and_collect("MST", _POLL_TIMEOUT)
             except (ConnectionError, OSError):
                 return
             except Exception:  # noqa: BLE001 - a failed poll must not kill the loop
@@ -301,10 +304,6 @@ class PioneerDisplay:
                     # Awake but the state was never filled in (e.g. right after
                     # a restart with the panel already on): read it once.
                     self.request_refresh()
-                else:
-                    # Keep the PiP state honest: it can be changed from the
-                    # remote, and an input change cancels it on the panel.
-                    await self.send_and_collect("MST", 0.8)
             else:
                 misses += 1
                 if self.state.power is True and misses >= 2:

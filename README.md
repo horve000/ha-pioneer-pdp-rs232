@@ -83,7 +83,8 @@ this model); the integration exposes them as `INPUT 1` … `INPUT 7` and `PC`.
 
 The protocol has no power-status query. What it does have: the TV only answers
 status frames while it is awake — in standby nothing comes back. The integration
-polls `INP` on that basis:
+polls `MST` on that basis (it answers `XXX` and draws no OSD; `INP` flashed the
+input banner every 15 s):
 
 - every **15 s** while on → turning it off with the remote shows up within ~30 s;
 - every **120 s** while off → turning it on with the remote is noticed as well.

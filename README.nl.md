@@ -82,7 +82,8 @@ toestel). De integratie toont `INPUT 1` … `INPUT 7` en `PC`.
 
 Het protocol heeft geen power-statusvraag. Wel geldt: de tv antwoordt alleen op
 statusframes zolang hij wakker is — in standby komt er niets terug. Daarop pollt
-de integratie `INP`:
+de integratie `MST` (dat geeft `XXX` en tekent géén OSD; `INP` liet elke 15 s de
+input-banner zien):
 
 - elke **15 s** zolang hij aan staat → afzetten met de AB is binnen ~30 s zichtbaar;
 - elke **120 s** zolang hij uit staat → aanzetten met de AB wordt ook opgemerkt.
