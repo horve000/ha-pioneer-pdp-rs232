@@ -10,13 +10,13 @@ the manual's *Active U-com* columns. Those work on a stock TV, without entering
 factory mode; the remainder is for panel alignment and diagnostics.
 
 > [!WARNING]
-> Only the commands the integration itself uses have been tested on a real
-> PDP-428XD. Everything outside that set — including the everyday commands
-> further down, and the whole service list — comes straight from the manual and
-> is **untested**. Treat those as documentation of what the chassis *should*
-> accept: some will return `ERR` or `XXX`, some do nothing, and a wrong value on
-> a service command can leave the picture misadjusted. Test one command at a
-> time and note the reply.
+> Only the commands the integration itself uses — plus `QS1` and `QS3`, which
+> were verified on a PDP-428XD — have been tested on real hardware. Everything
+> else, including the everyday commands further down and the whole service
+> list, comes straight from the manual and is **untested**. Treat those as
+> documentation of what the chassis *should* accept: some will return `ERR` or
+> `XXX`, some do nothing, and a wrong value on a service command can leave the
+> picture misadjusted. Test one command at a time and note the reply.
 
 ---
 
@@ -192,10 +192,10 @@ Untested, but useful for troubleshooting; they should each return a reply frame.
 
 | Command | Returns |
 | --- | --- |
-| `QS1` | Full unit data — panel size, generation, destination, firmware versions (89 bytes) |
+| `QS1` | Model and firmware data — panel size, generation, destination, MTB grade, versions (89 bytes) |
 | `QSE` | Unit data / software version common to all models |
 | `QS2` | Unit status, such as temperature |
-| `QS3` | Per-panel information output |
+| `QS3` | Serial number, hour meters, power-on counter and temperatures (63 bytes) |
 | `QSD` | Shutdown data |
 | `QSI` | Data related to the incoming signal |
 | `QSP` | Software sub-version of the panel microcomputer |
@@ -206,8 +206,78 @@ Untested, but useful for troubleshooting; they should each return a reply frame.
 | `QPD` | Power-down point log |
 | `QAJ` | Various adjustment values |
 
-`QS1` and `QSE` only answer a few seconds after the TV wakes; query them too
-early and you get an empty reply.
+In standby both `QS1` and `QS3` answer immediately. The manual warns to wait
+about 10 seconds after a cold start before asking for version data, so retry
+once if the reply comes back empty right after power-on.
+
+### Model and serial number
+
+There is no command that returns the marketing name, but `QS1` identifies the
+panel and `QS3` carries the serial number.
+
+**Serial — `QS3`** (`QS3` + 58 data bytes + 2 checksum). The reply is fixed
+width, so cut it by position:
+
+| Field | Offset in data | Length | Example |
+| --- | --- | --- | --- |
+| Serial number | 0 | 15 | `   GFUK002005EW` |
+| Hour meter | 15 | 8 | `03859427` |
+| Total hour meter | 23 | 8 | `00000117` |
+| Power-on counter | 31 | 8 | `00009426` |
+| Temp 1 | 39 | 5 | `+30.9` |
+| Temp 0 | 47 | 5 | `---.-` |
+| Max temp | 52 | 5 | `+50.0` |
+| Reserved | 57 | 4 | `****` |
+
+The serial is left-padded with spaces, so trim it. On a PDP-428XD:
+
+```
+QS3   GFUK002005EW038594270000011700009426+30.9---.-+50.0****58
+```
+
+**Model — `QS1`** (89 bytes). Only the first part is model information; the rest
+is firmware versions:
+
+| Byte | Field | This TV |
+| --- | --- | --- |
+| 1 | Resolution / size code (`3` = 1024×768, 42 inch) | `3` |
+| 2 | Panel generation (`8` = G8) | `8` |
+| 3 | Destination (`*` = common, `E` = EU) | `*` |
+| 5 | Product form (`B` = all-in-one design TV) | `B` |
+| 10–17 | Panel information | `G8_42X_` |
+| 13 | MTB generation | `8` |
+| 14 | MTB regional model (`E` = Europe) | `E` |
+| 15 | MTB grade (`H` = Elite / XDA / Step-up D) | `H` |
+| 16 | MTB system type | `B` |
+
+`G8_42X_` plus region `E` and grade `H` is exactly the PDP-428XD: generation 8
+panel, 42 inch, European step-up model.
+
+**Storing it in Home Assistant.** Both are actions, so capture the reply and
+write it to a helper:
+
+```yaml
+- alias: "PDP serienummer uitlezen"
+  triggers:
+    - trigger: homeassistant
+      event: start
+  actions:
+    - action: pioneer_pdp_rs232.send_command
+      target:
+        entity_id: media_player.woonkamer_pdp_4280xd
+      data:
+        command: "QS3"
+        timeout: 3
+      response_variable: qs3
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.pdp_serial
+      data:
+        value: "{{ qs3.replies[0][3:18] | trim }}"
+```
+
+> `SN0`…`SN4` in the service list look like serial commands but they **write**
+> the panel serial number. Do not send them.
 
 ---
 
@@ -355,7 +425,7 @@ See [Status queries](#status-queries) above for `QAJ`, `QMT`, `QNG`, `QPD`,
 | `SMCS01` / `S02` | Smooth clear drive off / on (service only) |
 | `SML***` | Side mask level (service only) |
 | `SMMS**` | Effective area during streaking correction (service only) |
-| `SN0***`–`SN4***` | Panel serial number, five parts (service only) |
+| `SN0***`–`SN4***` | Panel serial number, five parts — **writes** the serial, do not send (service only) |
 | `SQMS01` / `S02` | VIDEO / PC sequence setting (service only) |
 | `SSMS01` / `S02` | SSCG off / on (service only) |
 | `SZMS00`–`S07` | Screen size, see [Screen size](#screen-size-aspect) |
