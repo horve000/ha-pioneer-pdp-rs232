@@ -34,6 +34,10 @@ toestand niet kan, en `ERR` bij een onbekend commando.
 
 Serieel: **9600 8N1**, geen handshake, rechte (straight) kabel.
 
+Alle commando's die het paneel kent — inclusief de service-commando's uit de
+servicemanual — staan in [docs/rs232-commands.md](docs/rs232-commands.md), met
+beschrijving en de `send_command`-syntax.
+
 ## Installatie
 
 Via HACS als custom repository (categorie *Integration*), of handmatig:

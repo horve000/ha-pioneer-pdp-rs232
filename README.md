@@ -36,6 +36,10 @@ the current state, and `ERR` for an unknown command.
 
 Serial: **9600 8N1**, no handshake, straight (pass-through) cable.
 
+Every command the panel understands — including the service commands from the
+service manual — is documented in [docs/rs232-commands.md](docs/rs232-commands.md),
+with descriptions and the `send_command` syntax.
+
 ## Installation
 
 Through HACS as a custom repository (category *Integration*), or manually: copy
