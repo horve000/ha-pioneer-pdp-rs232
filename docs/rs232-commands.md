@@ -9,6 +9,15 @@ input, volume, picture, screen size, PiP, OSD — are the block marked **MTB** i
 the manual's *Active U-com* columns. Those work on a stock TV, without entering
 factory mode; the remainder is for panel alignment and diagnostics.
 
+> [!WARNING]
+> Only the commands the integration itself uses have been tested on a real
+> PDP-428XD. Everything outside that set — including the everyday commands
+> further down, and the whole service list — comes straight from the manual and
+> is **untested**. Treat those as documentation of what the chassis *should*
+> accept: some will return `ERR` or `XXX`, some do nothing, and a wrong value on
+> a service command can leave the picture misadjusted. Test one command at a
+> time and note the reply.
+
 ---
 
 ## How to use
@@ -89,7 +98,8 @@ adjustment up or down.
 ## Everyday commands
 
 These are the ones the integration itself uses, plus the user-level extras from
-the manual. All verified working on a PDP-428XD unless noted.
+the manual. The integration's own commands are tested on a PDP-428XD; the extras
+are not — see the warning at the top.
 
 ### Power
 
@@ -178,7 +188,7 @@ The integration exposes `S01`–`S05`; the other three go through `send_command`
 
 ## Status queries
 
-Useful for troubleshooting; all return data as a reply frame.
+Untested, but useful for troubleshooting; they should each return a reply frame.
 
 | Command | Returns |
 | --- | --- |
@@ -203,10 +213,11 @@ early and you get an empty reply.
 
 ## Full command list (service manual §9.2)
 
-Everything else is panel alignment, diagnostics or factory control. Sending
-these on a stock TV usually returns `XXX` or does nothing, and a wrong value can
-leave the picture badly adjusted — some entries are marked **service only** for
-that reason. They are listed for completeness, not as a recommendation.
+Everything else is panel alignment, diagnostics or factory control, and none of
+it has been tested here. Sending these on a stock TV usually returns `XXX` or
+does nothing, and a wrong value can leave the picture badly adjusted — some
+entries are marked **service only** for that reason. They are listed for
+completeness, not as a recommendation.
 
 `***` = a three-digit value, `S**` = a two-digit selection, `UP*`/`DW*` = step an
 adjustment up/down.
@@ -411,8 +422,9 @@ See [Status queries](#status-queries) above for `QAJ`, `QMT`, `QNG`, `QPD`,
   terminal/input side. The `MTB` rows are the input, AV and status functions,
   which is why they are the usable ones here.
 - Section 9.2 opens with the warning that these commands are intended for
-  Service Factory mode. In practice the user block above works in normal
-  operation; the `service only` rows do not.
+  Service Factory mode. The commands the integration uses do work in normal
+  operation; the rest has not been tested and the `service only` rows almost
+  certainly do not.
 - `AVS` is not in the service list at all but is part of Pioneer's standard
   serial control set and does work on this chassis. `RMC` is not in the list
   either and has not been verified.
