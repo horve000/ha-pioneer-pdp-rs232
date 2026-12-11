@@ -22,8 +22,11 @@ factory mode; the remainder is for panel alignment and diagnostics.
 
 ## How to use
 
-All commands go through the `pioneer_pdp_rs232.send_command` action. Pass the
-command **without** the framing — the integration adds `STX` and `ETX` itself.
+All commands go through the `pioneer_pdp_rs232.send_command` action. It is
+**admin only** — the service and factory commands below are reachable through it.
+Pass the command **without** the framing; the integration adds `STX` and `ETX`
+itself. Only printable ASCII is accepted (1–32 characters, no control
+characters), so one call cannot carry a second frame.
 
 ```yaml
 action: pioneer_pdp_rs232.send_command

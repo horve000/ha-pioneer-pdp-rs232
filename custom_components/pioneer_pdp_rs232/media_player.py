@@ -2,19 +2,14 @@
 
 from __future__ import annotations
 
-from typing import Any
-
-import voluptuous as vol
-
 from homeassistant.components.media_player import (
     MediaPlayerDeviceClass,
     MediaPlayerEntity,
     MediaPlayerEntityFeature,
     MediaPlayerState,
 )
-from homeassistant.core import HomeAssistant, SupportsResponse, callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import config_validation as cv, entity_platform
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
@@ -28,10 +23,6 @@ from .pdp import (
     PioneerDisplay,
 )
 
-SERVICE_SEND_COMMAND = "send_command"
-ATTR_COMMAND = "command"
-ATTR_TIMEOUT = "timeout"
-
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -41,19 +32,6 @@ async def async_setup_entry(
     """Set up the Pioneer PDP media player."""
     display = config_entry.runtime_data
     async_add_entities([PioneerPdpMediaPlayer(display, config_entry)])
-
-    # Action to send an arbitrary frame to the display and return any replies.
-    entity_platform.async_get_current_platform().async_register_entity_service(
-        SERVICE_SEND_COMMAND,
-        {
-            vol.Required(ATTR_COMMAND): cv.string,
-            vol.Optional(ATTR_TIMEOUT, default=1.0): vol.All(
-                vol.Coerce(float), vol.Range(min=0.1, max=5.0)
-            ),
-        },
-        "async_send_command",
-        supports_response=SupportsResponse.OPTIONAL,
-    )
 
 
 class PioneerPdpMediaPlayer(MediaPlayerEntity, RestoreEntity):
@@ -174,10 +152,3 @@ class PioneerPdpMediaPlayer(MediaPlayerEntity, RestoreEntity):
         if input_source is None:
             raise HomeAssistantError(f"Invalid source: {source}")
         await self._display.select_input(input_source)
-
-    async def async_send_command(
-        self, command: str, timeout: float = 1.0
-    ) -> dict[str, Any]:
-        """Send a raw command to the display and return any reply frames."""
-        replies = await self._display.send_and_collect(command, timeout)
-        return {"command": command, "replies": replies}

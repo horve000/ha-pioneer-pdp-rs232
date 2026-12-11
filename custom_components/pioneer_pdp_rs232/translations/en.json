@@ -2,7 +2,7 @@
   "services": {
     "send_command": {
       "name": "Send command",
-      "description": "Sends a raw command to the display and returns any reply frames. Useful for testing commands that the integration does not expose.",
+      "description": "Sends a raw command to the display and returns any reply frames. Admin only: the service manual's service and factory commands are reachable through it. Commands must be printable ASCII.",
       "fields": {
         "command": {
           "name": "Command",

@@ -42,8 +42,10 @@ with descriptions and the `send_command` syntax.
 
 ## Installation
 
-Through HACS as a custom repository (category *Integration*), or manually: copy
-`custom_components/pioneer_pdp_rs232/` into `config/custom_components/`.
+In HACS, search for **Pioneer PDP RS-232** under *Integrations* and install it.
+If it does not appear yet, add `horve000/ha-pioneer-pdp-rs232` as a custom
+repository (category *Integration*) until it is in the default list. Manually:
+copy `custom_components/pioneer_pdp_rs232/` into `config/custom_components/`.
 
 A **full Home Assistant restart** is required afterwards; integration code has no
 reload.
@@ -76,6 +78,11 @@ response_variable: result
 
 `result` looks like `{"command": "VOL", "replies": ["VOL030"]}`. Useful for
 testing commands the integration does not expose.
+
+The action is **admin only**: the service manual's service and factory commands
+are reachable through it, so a normal user must not be able to send them. The
+command must be 1–32 printable ASCII characters without framing; STX, ETX and
+other control characters are rejected so one call cannot carry a second frame.
 
 ## Input mapping
 
