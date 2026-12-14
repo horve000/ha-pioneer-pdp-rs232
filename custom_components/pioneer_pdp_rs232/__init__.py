@@ -81,6 +81,7 @@ async def _async_send_command(call: ServiceCall) -> ServiceResponse:
     if (
         entry is None
         or entry.domain != DOMAIN
+        or entry.state is not ConfigEntryState.LOADED
         or not isinstance(entry.runtime_data, PioneerDisplay)
     ):
         raise ServiceValidationError("Pioneer PDP display is not available")
