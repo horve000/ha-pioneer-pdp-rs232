@@ -4,6 +4,11 @@ Every command the panel understands, with a short description, taken from the
 Pioneer service manual for the PDP-4280XA / PDP-4280XD / PDP-428XD
 (section **9.2, List of RS-232C commands**, pages 142–148).
 
+The same command set is documented for the other Pioneer plasma generations of
+that era (6th to 9th, including KURO and Elite); see *Compatibility* in the
+[README](../README.md). The KRL LCD series uses a different command set
+(`POWR0`, `INP1`, `AVMD0`, `VOLM*`) and is not covered here.
+
 Most of these are service commands. The ones a normal user needs — power,
 input, volume, picture, screen size, PiP, OSD — are the block marked **MTB** in
 the manual's *Active U-com* columns. Those work on a stock TV, without entering

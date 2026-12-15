@@ -40,6 +40,42 @@ Every command the panel understands — including the service commands from the
 service manual — is documented in [docs/rs232-commands.md](docs/rs232-commands.md),
 with descriptions and the `send_command` syntax.
 
+## Compatibility
+
+The protocol is shared by Pioneer **plasma** displays of roughly 2005–2009
+(6th to 9th generation), including KURO and the professional/Elite screens.
+Only a PDP-4280XD has been tested; the rest is based on Pioneer's protocol
+documentation and service manuals.
+
+| Series | Models | Works |
+| --- | --- | --- |
+| 8th gen (2007) | PDP-4280XA / 4280XD / 428XD, PDP-5080XD / 508XD, PDP-LX508D / LX508A, LX608 | tested on 4280XD |
+| 6th gen (2005) | PDP-4360XD / 436XD, PDP-5060XD / 506XD, PDP-436 / 506 | same command set, RS-232C off by default |
+| 7th gen (2006) | PDP-4270XD / 427XA / 427XD, PDP-5070XD / 507XD | same command set |
+| 9th gen KURO (2008–09) | PDP-LX5090 / LX5090H / LX6090 / LX6090H, LX509A / LX609A / C509A, KRP-500A / 600A (via KRP-M01), KRP-500M / 600M, PRO-101FD / 141FD | same command set |
+| Professional / Elite | PRO-810HD / 1010HD, PRO-111FD / 151FD, PDP-4345HD | same protocol; no volume / PiP where the screen has none |
+| **LCD KRL** | **KRL-32V / KRL-37V / KRL-46V** | **no** — different command set (`POWR0`, `INP1`, `AVMD0`, `VOLM*`) |
+| Before ~2004 | 3rd gen, PDP-502MX / 503CMX and similar | not guaranteed; some use `IN1`… instead of `INPS01` |
+
+Things to check on another model:
+
+- **RS-232C mode** — many sets ship in SR+ mode or with `RS232C: OFF`
+  (factory default). Enable it in the *Integrator menu* (**Menu + Power**
+  within 3 s) or with the remote in standby: hold **Volume Up** 3–10 s, then
+  **Split**, then **Set**. The 6th generation loses its IR remote while RS-232C
+  is on; the 8th generation (LX508) needed no change and kept IR. The 4280XD
+  worked out of the box.
+- **Baud rate** — selectable in the integrator menu on many models; this
+  integration is fixed at 9600 8N1.
+- **ID** — `**`, the same on consumer and Elite models.
+- **Feature differences** — number of inputs (5 to 8), AV selection entries
+  (older sets have no Pure `S06` or Optimum `S10`), `SZM S06/S07` on newer
+  models only, PiP/MST not on every set, volume only where there are speakers.
+  Options a model does not know answer `ERR` or do nothing.
+- **Liveness poll** — the integration polls `MST`; a model without PiP is
+  expected to answer `ERR`, which still counts as a reply.
+- **Cable** — straight (pass-through), not null-modem.
+
 ## Installation
 
 In HACS, search for **Pioneer PDP RS-232** under *Integrations* and install it.
